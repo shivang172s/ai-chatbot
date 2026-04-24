@@ -1,0 +1,65 @@
+import random
+import speech_recognition as sr
+import pyttsx3
+
+# Initialize voice engine
+engine = pyttsx3.init()
+
+def speak(text):
+    print("Bot:", text)
+    engine.say(text)
+    engine.runAndWait()
+
+def listen():
+    r = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("Listening...")
+        r.adjust_for_ambient_noise(source)
+        audio = r.listen(source)
+    try:
+        command = r.recognize_google(audio)
+        print("You:", command)
+        return command.lower()
+    except:
+        return ""
+
+# Chatbot responses
+responses = {
+    "hello": ["Hi there!", "Hello!", "Hey! How can I help you?"],
+    "how are you": ["I'm fine!", "Doing great!", "All good!"],
+    "your name": ["I'm your AI chatbot.", "You can call me AI Bot."],
+    "bye": ["Goodbye!", "See you later!", "Bye! Take care!"]
+}
+
+def get_response(user_input):
+    for key in responses:
+        if key in user_input:
+            return random.choice(responses[key])
+    return "Sorry, I didn't understand that."
+
+# Main program
+def chatbot():
+    speak("Hello! I am your AI chatbot. Say something or type.")
+    
+    while True:
+        mode = input("\nType 'v' for voice or 't' for text: ").lower()
+        
+        if mode == 'v':
+            user_input = listen()
+        else:
+            user_input = input("You: ").lower()
+        
+        if user_input == "":
+            speak("I didn't catch that.")
+            continue
+        
+        if "bye" in user_input:
+            speak("Goodbye!")
+            break
+        
+        response = get_response(user_input)
+        speak(response)
+
+# Run chatbot
+if __name__ == "__main__":
+    chatbot()
